@@ -8,8 +8,29 @@
 **University of Echahid Hamma Lakhdar, El Oued, Algeria**  
 **Academic Year:** 2026 / 2027
 
-**Tech Stack:** `Laravel 11` • `React 18` • `Flutter 3` • `MySQL 8` • `Leaflet & OpenStreetMap`
+<br>
 
+<p align="center">
+  <a href="https://laravel.com" target="_blank">
+    <img src="https://githubusercontent.com" alt="Laravel" width="42" height="42"/>
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://react.dev" target="_blank">
+    <img src="https://githubusercontent.com" alt="React" width="42" height="42"/>
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://flutter.dev" target="_blank">
+    <img src="https://githubusercontent.com" alt="Flutter" width="42" height="42"/>
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://mysql.com" target="_blank">
+    <img src="https://githubusercontent.com" alt="MySQL" width="42" height="42"/>
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://openstreetmap.org" target="_blank">
+    <img src="https://githubusercontent.com" alt="OpenStreetMap" width="42" height="42"/>
+  </a>
+</p>
 
 </div>
 
