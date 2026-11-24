@@ -3,7 +3,7 @@
 # Rasd+ (رصد بلس)
 ### Geolocated Platform for Reporting & Tracking Local Urban Issues in Municipalities
 
-**Developed by:** **Ghrib Ala Eddine**  
+**Developed by:** **[Ghrib Ala Eddine] [Baffi Sad Eddine] [Feguri Abderrahmane]**  
 **Department of Computer Science — Faculty of Exact Sciences**  
 **University of Echahid Hamma Lakhdar, El Oued, Algeria**  
 **Academic Year:** 2026 / 2027
