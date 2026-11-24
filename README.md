@@ -8,11 +8,8 @@
 **University of Echahid Hamma Lakhdar, El Oued, Algeria**  
 **Academic Year:** 2026 / 2027
 
-[![Laravel](https://shields.io)](https://laravel.com)
-[![React](https://shields.io)](https://react.dev)
-[![Flutter](https://shields.io)](https://flutter.dev)
-[![MySQL](https://shields.io)](https://mysql.com)
-[![OpenStreetMap](https://shields.io)](https://openstreetmap.org)
+**Tech Stack:** `Laravel 11` • `React 18` • `Flutter 3` • `MySQL 8` • `Leaflet & OpenStreetMap`
+
 
 </div>
 
