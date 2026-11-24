@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🌐 Rasd+ (رصد بلس)
+# Rasd+ (رصد بلس)
 ### Geolocated Platform for Reporting & Tracking Local Urban Issues in Municipalities
 
 **Developed by:** **Ghrib Ala Eddine**  
@@ -18,20 +18,20 @@
 
 ---
 
-## 📖 Executive Summary
+## Executive Summary
 **Rasd+** is an end-to-end civic-tech solution engineered to modernize municipal maintenance and strengthen citizen engagement. By combining **real-time GPS geolocation**, **photographic reporting**, and **interactive spatial dashboards**, the platform eliminates communication bottlenecks between residents and local authorities—transforming scattered citizen complaints into structured, trackable municipal workflows.
 
 ---
 
-## ✨ Core Features & Capabilities
+## Core Features & Capabilities
 
-### 📱 For Citizens (Mobile App & Responsive Web)
+### For Citizens (Mobile App & Responsive Web)
 * **One-Tap Geolocation Reporting:** Automatically captures user GPS coordinates or allows manual pin placement on an interactive **OpenStreetMap** interface.
-* **Visual Evidence & Categorization:** Supports instant camera capture/photo upload categorized by municipal domain (*Public Lighting, Roads & Pavements, Waste Management, Water & Sanitation*).
-* **Real-Time Status Tracking:** Citizens receive live status updates (`Received` → `In Progress` → `Resolved`) with full transparency.
+* **Visual Evidence & Categorization:** Supports instant camera capture and photo upload categorized by municipal domain (*Public Lighting, Roads & Pavements, Waste Management, Water & Sanitation*).
+* **Real-Time Status Tracking:** Citizens receive live status updates (`Received` -> `In Progress` -> `Resolved`) with full transparency.
 * **Bilingual Accessibility:** Full support for **Arabic (RTL)** and **French** interfaces.
 
-### 🏛️ For Municipal Authorities (Web Back-Office)
+### For Municipal Authorities (Web Back-Office)
 * **Centralized Spatial Command Map:** Color-coded interactive map displaying all active, in-progress, and resolved urban incidents across neighborhoods.
 * **Automated Service Routing:** Intelligently assigns incoming reports to the responsible municipal department based on issue category.
 * **Duplicate Incident Detection:** Identifies and groups redundant reports submitted within a configurable spatial radius (e.g., 30–50 meters).
@@ -39,7 +39,7 @@
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 **Rasd+** is built on a decoupled **API-First Architecture**, ensuring a single secure backend serves both the web portal and native mobile application seamlessly:
 
 ```text
@@ -51,7 +51,7 @@ rasdplus/
 
 ---
 
-## 🚀 Quick Start Guide
+## Quick Start Guide
 
 ### 1. Prerequisites
 * **Laragon** (PHP 8.3+, MySQL 8+, Composer)
@@ -77,5 +77,5 @@ flutter run
 
 ---
 
-## 📄 License & Academic Context
+## License & Academic Context
 This project is developed as a Bachelor's Graduation Thesis (Licence en Informatique) at the **University of El Oued**. All rights reserved to **Ghrib Ala Eddine**.
