@@ -1,0 +1,6 @@
+/backend/vendor
+/backend/.env
+/backend/storage/*.key
+/web/node_modules
+/web/dist
+.DS_Store
