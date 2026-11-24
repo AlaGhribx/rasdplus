@@ -3,4 +3,7 @@
 /backend/storage/*.key
 /web/node_modules
 /web/dist
+/mobile/build
+/mobile/.dart_tool
+/mobile/.idea
 .DS_Store
