@@ -9,31 +9,18 @@
 **Academic Year:** 2026 / 2027
 
 
-<br>
-
 <p align="center">
-  <a href="https://laravel.com" target="_blank">
-    <img src="https://githubusercontent.com" alt="Laravel" width="42" height="42"/>
-  </a>
+  <img src=".github/icons/laravel.svg" alt="Laravel" width="44" height="44"/>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://react.dev" target="_blank">
-    <img src="https://githubusercontent.com" alt="React" width="42" height="42"/>
-  </a>
+  <img src=".github/icons/react.svg" alt="React" width="44" height="44"/>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://flutter.dev" target="_blank">
-    <img src="https://githubusercontent.com" alt="Flutter" width="42" height="42"/>
-  </a>
+  <img src=".github/icons/flutter.svg" alt="Flutter" width="44" height="44"/>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://mysql.com" target="_blank">
-    <img src="https://githubusercontent.com" alt="MySQL" width="42" height="42"/>
-  </a>
+  <img src=".github/icons/mysql.svg" alt="MySQL" width="44" height="44"/>
   &nbsp;&nbsp;&nbsp;
-  <a href="https://openstreetmap.org" target="_blank">
-    <img src="https://githubusercontent.com" alt="OpenStreetMap" width="42" height="42"/>
-  </a>
+  <img src=".github/icons/osm.svg" alt="OpenStreetMap" width="44" height="44"/>
 </p>
 
-</div>
 
 ---
 
