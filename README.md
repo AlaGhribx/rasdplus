@@ -1,6 +1,6 @@
 <div align="center">
 
-# Rasd+ (رصد بلس)
+# Rasd+ 
 ### Geolocated Platform for Reporting & Tracking Local Urban Issues in Municipalities
 
 **Developed by:** **[Ghrib Ala Eddine] [Baffi Sad Eddine] [Feguri Abderrahmane]**  
