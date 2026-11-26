@@ -3,15 +3,14 @@
 # Rasd+ 
 ### Geolocated Platform for Reporting & Tracking Local Urban Issues in Municipalities
 
-**Developed by:** **[Ghrib Ala Eddine] [Baffi Sad Eddine] [Feguri Abderrahmane]**  
+**Developed by:** Ghrib Ala Eddine • Baffi Sad Eddine • Feguri Abderrahmane  
 **Department of Computer Science — Faculty of Exact Sciences**  
 **University of Echahid Hamma Lakhdar, El Oued, Algeria**  
 **Academic Year:** 2026 / 2027
 
-
-
 **Tech Stack:** [**`Laravel 11`**](https://laravel.com) • [**`React 18`**](https://react.dev) • [**`Flutter 3`**](https://flutter.dev) • [**`MySQL 8`**](https://mysql.com) • [**`Leaflet`**](https://leafletjs.com) & [**`OpenStreetMap`**](https://openstreetmap.org)
 
+</div>
 
 ---
 
