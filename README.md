@@ -9,17 +9,8 @@
 **Academic Year:** 2026 / 2027
 
 
-<p align="center">
-  <img src=".github/icons/laravel.svg" alt="Laravel" width="44" height="44"/>
-  &nbsp;&nbsp;&nbsp;
-  <img src=".github/icons/react.svg" alt="React" width="44" height="44"/>
-  &nbsp;&nbsp;&nbsp;
-  <img src=".github/icons/flutter.svg" alt="Flutter" width="44" height="44"/>
-  &nbsp;&nbsp;&nbsp;
-  <img src=".github/icons/mysql.svg" alt="MySQL" width="44" height="44"/>
-  &nbsp;&nbsp;&nbsp;
-  <img src=".github/icons/osm.svg" alt="OpenStreetMap" width="44" height="44"/>
-</p>
+
+**Tech Stack:** [**`Laravel 11`**](https://laravel.com) • [**`React 18`**](https://react.dev) • [**`Flutter 3`**](https://flutter.dev) • [**`MySQL 8`**](https://mysql.com) • [**`Leaflet`**](https://leafletjs.com) & [**`OpenStreetMap`**](https://openstreetmap.org)
 
 
 ---
