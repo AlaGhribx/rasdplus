@@ -66,5 +66,16 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Rasd+ uses your position to locate the problem you report.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Rasd+ uses the camera to photograph the problem you report.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Rasd+ lets you choose a photo of the problem you report.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 </dict>
 </plist>

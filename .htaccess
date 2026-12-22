@@ -1,0 +1,5 @@
+# Laragon publishes the whole www folder on the local network. Only the public
+# folder of the API may be served: no .env, no .git, no source code or logs.
+RedirectMatch 404 "/\.(?!well-known)"
+RedirectMatch 404 "/rasdplus/(docs|mobile|web)(/|$)"
+RedirectMatch 404 "/rasdplus/backend/(?!public/)."

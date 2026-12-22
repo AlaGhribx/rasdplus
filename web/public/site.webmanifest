@@ -1,0 +1,12 @@
+{
+  "name": "Rasd+ | رصد بلس",
+  "short_name": "Rasd+",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "/assets/brand/D-black-red/favicon/pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/brand/D-black-red/favicon/pwa-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

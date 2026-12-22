@@ -1,0 +1,383 @@
+openapi: 3.0.3
+info:
+  title: Rasd+ API
+  version: 1.0.0
+  description: |
+    REST API of the Rasd+ platform for reporting and tracking local urban issues.
+
+    Sign in with `POST /login`, copy the `token`, then use **Authorize**.
+    Send `Accept-Language: ar`, `fr` or `en` to receive messages in that language.
+servers:
+  - url: ../api
+tags:
+  - name: Auth
+  - name: Reports
+  - name: Services
+  - name: Notifications
+  - name: Back office
+  - name: Administration
+paths:
+  /register:
+    post:
+      tags: [Auth]
+      summary: Create a citizen account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string, nullable: true }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string }
+      responses:
+        '201': { $ref: '#/components/responses/Token' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /login:
+    post:
+      tags: [Auth]
+      summary: Get an access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: citizen@rasdplus.dz }
+                password: { type: string, example: password }
+                device_name: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Token' }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { description: Too many attempts }
+  /logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Signed out }
+  /me:
+    get:
+      tags: [Auth]
+      summary: Current account
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Account, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/User' } } } } } }
+        '401': { description: Not signed in }
+  /stats:
+    get:
+      tags: [Reports]
+      summary: Public counters (total and by status)
+      responses:
+        '200': { description: Counters }
+  /reports:
+    get:
+      tags: [Reports]
+      summary: Public list of reports
+      parameters: &filters
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/Status' } }
+        - { name: service_id, in: query, schema: { type: integer } }
+        - { name: priority, in: query, schema: { $ref: '#/components/schemas/Priority' } }
+        - { name: search, in: query, description: 'Title, description, address or reference', schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: per_page, in: query, schema: { type: integer, maximum: 500, default: 100 } }
+      responses: &reportList
+        '200': { description: Page of reports, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Report' } }, meta: { type: object } } } } } }
+    post:
+      tags: [Reports]
+      summary: Submit a report
+      description: >
+        The report is routed to the selected service. When an open report of the same service exists within 40 m,
+        nothing is created and the answer is 409 with the nearby report. Send `confirm_duplicate=1` to create it anyway;
+        it is then linked to the existing one.
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, description, service_id, latitude, longitude, image]
+              properties:
+                title: { type: string, maxLength: 150 }
+                description: { type: string, maxLength: 2000 }
+                service_id: { type: integer }
+                latitude: { type: number, example: 33.3683 }
+                longitude: { type: number, example: 6.8674 }
+                address: { type: string }
+                image: { type: string, format: binary, description: 'JPG, PNG or WebP, 8 MB at most' }
+                confirm_duplicate: { type: integer, enum: [0, 1] }
+      responses:
+        '201': { $ref: '#/components/responses/Report' }
+        '409': { description: A similar report is open nearby, content: { application/json: { schema: { type: object, properties: { duplicate_warning: { type: boolean }, distance_m: { type: integer }, nearby_report: { $ref: '#/components/schemas/Report' } } } } } }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /reports/{report}:
+    get:
+      tags: [Reports]
+      summary: Report with its timeline
+      parameters: [{ $ref: '#/components/parameters/report' }]
+      responses:
+        '200': { $ref: '#/components/responses/Report' }
+        '404': { description: Unknown report }
+  /reports/{report}/upvote:
+    post:
+      tags: [Reports]
+      summary: Confirm an open report of another citizen
+      security: [{ token: [] }]
+      parameters: [{ $ref: '#/components/parameters/report' }]
+      responses:
+        '200': { $ref: '#/components/responses/Report' }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /my-reports:
+    get:
+      tags: [Reports]
+      summary: Reports of the signed-in citizen
+      security: [{ token: [] }]
+      parameters: *filters
+      responses: *reportList
+  /reports/{report}/status:
+    patch:
+      tags: [Back office]
+      summary: Move a report through the workflow
+      description: >
+        received → in_progress or rejected; in_progress → resolved or rejected. Administrators can reopen a closed report.
+        Open duplicates follow. With a photo, send `POST` multipart with `_method=PATCH`, because PHP does not
+        parse multipart bodies on PATCH.
+      security: [{ token: [] }]
+      parameters: [{ $ref: '#/components/parameters/report' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &statusChange
+              type: object
+              required: [status]
+              properties:
+                status: { $ref: '#/components/schemas/Status' }
+                comment: { type: string, description: Required for a rejection }
+                resolution_image: { type: string, format: binary }
+      responses:
+        '200': { $ref: '#/components/responses/Report' }
+        '403': { description: Report of another service }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /reports/{report}/triage:
+    patch:
+      tags: [Back office]
+      summary: Change the priority, the responsible agent or the service
+      security: [{ token: [] }]
+      parameters: [{ $ref: '#/components/parameters/report' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                priority: { $ref: '#/components/schemas/Priority' }
+                service_id: { type: integer }
+                assigned_agent_id: { type: integer, nullable: true }
+      responses:
+        '200': { $ref: '#/components/responses/Report' }
+        '403': { description: Report of another service }
+  /dashboard/reports:
+    get:
+      tags: [Back office]
+      summary: Reports the staff member is in charge of
+      security: [{ token: [] }]
+      parameters: *filters
+      responses: *reportList
+  /dashboard/reports/export:
+    get:
+      tags: [Back office]
+      summary: Same list as CSV
+      security: [{ token: [] }]
+      parameters: *filters
+      responses: &csv
+        '200': { description: CSV file, content: { text/csv: { schema: { type: string } } } }
+  /analytics:
+    get:
+      tags: [Back office]
+      summary: Dashboard statistics
+      description: Totals, counts by status, priority and service, resolution rate, average resolution time and 30-day trend.
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Statistics }
+  /analytics/export:
+    get:
+      tags: [Back office]
+      summary: Statistics per service as CSV
+      security: [{ token: [] }]
+      responses: *csv
+  /notifications:
+    get:
+      tags: [Notifications]
+      summary: Latest 30 notifications and unread count
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Notifications }
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark everything as read
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Saved }
+  /notifications/{notification}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one notification as read
+      security: [{ token: [] }]
+      parameters: [{ name: notification, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { description: Saved }
+  /services:
+    get:
+      tags: [Services]
+      summary: Municipal services
+      responses:
+        '200': { description: Services, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Service' } } } } } } }
+    post:
+      tags: [Administration]
+      summary: Create a service
+      security: [{ token: [] }]
+      requestBody: &serviceBody
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Service' } } }
+      responses:
+        '201': { description: Created }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /services/{service}:
+    parameters: [{ name: service, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [Administration]
+      summary: Update a service
+      security: [{ token: [] }]
+      requestBody: *serviceBody
+      responses:
+        '200': { description: Updated }
+    delete:
+      tags: [Administration]
+      summary: Delete a service without reports
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Deleted }
+        '409': { description: The service has reports }
+  /agents:
+    get:
+      tags: [Administration]
+      summary: Municipal agents
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Agents }
+    post:
+      tags: [Administration]
+      summary: Create an agent
+      security: [{ token: [] }]
+      requestBody: &agentBody
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, service_id]
+              properties:
+                name: { type: string }
+                email: { type: string }
+                phone: { type: string }
+                password: { type: string, description: Required on creation }
+                service_id: { type: integer }
+      responses:
+        '201': { description: Created }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /agents/{agent}:
+    parameters: [{ name: agent, in: path, required: true, schema: { type: integer } }]
+    put:
+      tags: [Administration]
+      summary: Update an agent or move them to another service
+      security: [{ token: [] }]
+      requestBody: *agentBody
+      responses:
+        '200': { description: Updated }
+    delete:
+      tags: [Administration]
+      summary: Delete an agent
+      security: [{ token: [] }]
+      responses:
+        '200': { description: Deleted }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer }
+  parameters:
+    report: { name: report, in: path, required: true, schema: { type: integer } }
+  responses:
+    Token:
+      description: Token and account
+      content: { application/json: { schema: { type: object, properties: { token: { type: string }, user: { $ref: '#/components/schemas/User' } } } } }
+    Report:
+      description: Report
+      content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Report' } } } } }
+    Invalid:
+      description: Invalid data
+      content: { application/json: { schema: { type: object, properties: { message: { type: string }, errors: { type: object } } } } }
+  schemas:
+    Status: { type: string, enum: [received, in_progress, resolved, rejected] }
+    Priority: { type: string, enum: [low, medium, high] }
+    Service:
+      type: object
+      required: [name_ar, name_fr, name_en, icon, color]
+      properties:
+        id: { type: integer, readOnly: true }
+        name_ar: { type: string }
+        name_fr: { type: string }
+        name_en: { type: string }
+        icon: { type: string, example: lightbulb }
+        color: { type: string, example: '#CA8A04' }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        phone: { type: string, nullable: true }
+        role: { type: string, enum: [citizen, agent, admin] }
+        service_id: { type: integer, nullable: true }
+    Log:
+      type: object
+      properties:
+        old_status: { $ref: '#/components/schemas/Status' }
+        new_status: { $ref: '#/components/schemas/Status' }
+        comment: { type: string, nullable: true }
+        resolution_image_url: { type: string, nullable: true }
+        author: { type: object, nullable: true }
+        created_at: { type: string, format: date-time }
+    Report:
+      type: object
+      properties:
+        id: { type: integer }
+        reference_code: { type: string, example: RSD-2026-0001 }
+        title: { type: string }
+        description: { type: string }
+        image_url: { type: string, nullable: true }
+        latitude: { type: number }
+        longitude: { type: number }
+        address: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/Status' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        upvotes_count: { type: integer }
+        has_upvoted: { type: boolean }
+        is_mine: { type: boolean }
+        user: { type: object, nullable: true, description: 'Abbreviated name; contact details only for the staff in charge' }
+        service: { $ref: '#/components/schemas/Service' }
+        duplicate_of: { type: object, nullable: true }
+        duplicates_count: { type: integer }
+        can_manage: { type: boolean }
+        allowed_transitions: { type: array, items: { $ref: '#/components/schemas/Status' } }
+        logs: { type: array, description: Only on a single report, items: { $ref: '#/components/schemas/Log' } }
+        resolved_at: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }

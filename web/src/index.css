@@ -1,111 +1,119 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import 'tailwindcss';
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@theme {
+  /* Brand kit "D-black-red": ink and red of the logo, and the lighter red it uses on black. */
+  --color-brand: #e11d2e;
+  --color-brand-deep: #b91524;
+  --color-brand-bright: #ff3b4b;
+  --color-ink: #111111;
+  --font-latin: 'Inter', system-ui, sans-serif;
+  --font-arabic: 'Tajawal', 'Cairo', system-ui, sans-serif;
+  --font-arabic-display: 'Cairo', 'Tajawal', system-ui, sans-serif;
+}
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  body {
+    @apply bg-neutral-50 font-latin text-neutral-800 antialiased;
+  }
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+
+  html[lang='ar'] body {
+    @apply font-arabic;
+  }
+
+  html[lang='ar'] :is(h1, h2, h3, .font-display) {
+    font-family: var(--font-arabic-display);
+  }
+
+  /* Text of the other script keeps its reading order but stays aligned with its label. */
+  bdi {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
+
+  button:not(:disabled),
+  select,
+  label:has(input[type='radio'], input[type='file']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+  .btn-primary {
+    @apply bg-brand text-white hover:bg-brand-deep;
+  }
+
+  .btn-outline {
+    @apply border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100;
+  }
+
+  .btn-danger {
+    @apply bg-red-900 text-white hover:bg-red-950;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-brand focus:outline-2 focus:outline-brand/30;
+  }
+
+  .card {
+    @apply rounded-xl border border-neutral-200 bg-white;
   }
 }
 
-body {
-  margin: 0;
+/* Leaflet draws its panes left to right whatever the language of the page. */
+.leaflet-container {
+  direction: ltr;
+  font-family: inherit;
+  z-index: 0;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+.report-pin {
+  transition: transform 120ms ease-out;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.report-pin:hover,
+.report-pin.is-selected {
+  z-index: 1000 !important;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+.report-pin.is-selected svg {
+  transform: scale(1.35);
+  transform-origin: 50% 100%;
+}
+
+@keyframes radar {
+  from {
+    opacity: 0.7;
+    transform: scale(0.35);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1);
   }
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+.radar-ring {
+  animation: radar 3.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-ring {
+    animation: none;
+    opacity: 0.25;
   }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
