@@ -14,7 +14,7 @@ const GRID = '#E5E5E5'
 
 function Tile({ label, value, hint }) {
   return (
-    <div className="card p-5">
+    <div className="card card-hover p-5">
       <p className="text-sm text-neutral-600">{label}</p>
       <p className="mt-1 text-3xl font-bold text-ink">{value}</p>
       {hint && <p className="mt-1 text-xs text-neutral-500">{hint}</p>}

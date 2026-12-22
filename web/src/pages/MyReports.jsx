@@ -46,7 +46,7 @@ export default function MyReports() {
           <ul className="space-y-3">
             {reports.map((report) => (
               <li key={report.id}>
-                <button type="button" onClick={() => setSelectedId(report.id)} className="card flex w-full items-center gap-4 p-3 text-start hover:border-brand">
+                <button type="button" onClick={() => setSelectedId(report.id)} className="card card-hover flex w-full items-center gap-4 p-3 text-start hover:border-brand">
                   {report.image_url && <img src={report.image_url} alt="" loading="lazy" className="size-20 shrink-0 rounded-lg object-cover sm:h-20 sm:w-28" />}
                   <span className="min-w-0 flex-1">
                     <bdi className="block truncate font-semibold text-ink">{report.title}</bdi>

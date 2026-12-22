@@ -1,7 +1,9 @@
 import { useLocale } from '../context/contexts'
 import { STATUSES } from '../lib/status'
+import { ReportPhoto } from './ui'
 
-export default function Timeline({ logs }) {
+/** `shownPhoto` is already displayed next to the timeline, so it is not repeated here. */
+export default function Timeline({ logs, service, shownPhoto }) {
   const { t, formatDate } = useLocale()
   return (
     <ol>
@@ -26,10 +28,10 @@ export default function Timeline({ logs }) {
                 )}
               </p>
               {log.comment && <p dir="auto" className="mt-2 rounded-lg bg-neutral-100 px-3 py-2 text-sm whitespace-pre-line">{log.comment}</p>}
-              {log.resolution_image_url && (
-                <a href={log.resolution_image_url} target="_blank" rel="noreferrer" className="mt-2 block w-fit">
-                  <img src={log.resolution_image_url} alt={t('afterPhoto')} className="h-32 rounded-lg object-cover" />
-                </a>
+              {log.resolution_image_url && log.resolution_image_url !== shownPhoto && (
+                <div className="mt-2 w-fit">
+                  <ReportPhoto link url={log.resolution_image_url} alt={t('afterPhoto')} service={service} className="h-32 min-w-32 rounded-lg" iconClassName="size-8" />
+                </div>
               )}
             </div>
           </li>

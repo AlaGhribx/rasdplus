@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { LoaderCircle, X } from 'lucide-react'
 import { describeError } from '../api/client'
 import { useLocale } from '../context/contexts'
@@ -34,6 +34,20 @@ export function PriorityLabel({ priority }) {
 export function ServiceIcon({ service, className = 'size-4' }) {
   const Icon = SERVICE_ICONS[service?.icon] ?? SERVICE_ICONS.wrench
   return <Icon className={`shrink-0 ${className}`} style={{ color: service?.color }} aria-hidden="true" />
+}
+
+/** Photo of a report, or the icon of its service when the file cannot be loaded. `link` opens the full size. */
+export function ReportPhoto({ url, alt = '', service, link = false, className = '', iconClassName = 'size-6', ...props }) {
+  const [failedUrl, setFailedUrl] = useState(null)
+  if (failedUrl === url) {
+    return (
+      <span {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })} className={`flex items-center justify-center bg-neutral-100 ${className}`}>
+        <ServiceIcon service={service} className={iconClassName} />
+      </span>
+    )
+  }
+  const image = <img {...props} src={url} alt={alt} onError={() => setFailedUrl(url)} className={`bg-neutral-100 object-cover ${className}`} />
+  return link ? <a href={url} target="_blank" rel="noreferrer" className="block rounded-lg">{image}</a> : image
 }
 
 export function Spinner({ label }) {
@@ -79,13 +93,17 @@ export function Field({ label, hint, error, children }) {
   )
 }
 
-/** Native dialog: focus trap, Escape and inert background come from the browser. */
+/**
+ * Native dialog: focus trap, Escape and inert background come from the browser.
+ * A click on plain text gives the focus to the dialog itself, which needs no outline; its controls keep theirs.
+ */
 export function Modal({ title, onClose, children, size = 'max-w-lg' }) {
   const { t } = useLocale()
   const dialog = useRef(null)
   const titleId = useId()
 
-  useEffect(() => {
+  // A layout effect closes the dialog while it is still in the page: the browser then gives the focus back to what opened it.
+  useLayoutEffect(() => {
     const element = dialog.current
     element.showModal()
     document.body.style.overflow = 'hidden'
@@ -105,7 +123,7 @@ export function Modal({ title, onClose, children, size = 'max-w-lg' }) {
         onClose()
       }}
       onMouseDown={(event) => event.target === dialog.current && onClose()}
-      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] ${size} overflow-hidden rounded-xl bg-white p-0 text-neutral-800 shadow-2xl backdrop:bg-ink/60`}
+      className={`m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] ${size} overflow-hidden rounded-xl bg-white p-0 outline-none text-neutral-800 shadow-2xl backdrop:bg-ink/60`}
     >
       <div className="flex max-h-[92dvh] flex-col">
         <header className="flex items-start justify-between gap-4 border-b border-neutral-200 px-5 py-4">

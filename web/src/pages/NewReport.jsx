@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CircleCheckBig, LocateFixed } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import api, { describeError, toFormData } from '../api/client'
 import PhotoInput from '../components/PhotoInput'
 import ReportDetailModal from '../components/ReportDetailModal'
@@ -8,6 +8,8 @@ import { LocationPicker } from '../components/ReportMap'
 import { ErrorNotice, Field, Modal, ServiceIcon, Spinner, StatusBadge } from '../components/ui'
 import { useLocale, useToast } from '../context/contexts'
 import useFetch from '../hooks/useFetch'
+import { formatAddress, locateDevice } from '../lib/geocode'
+import { readReportLink } from '../lib/reportLink'
 
 const EMPTY = { title: '', description: '', address: '', service_id: null, position: null, image: null }
 const NO_FAILURE = { message: null, fields: {} }
@@ -38,9 +40,12 @@ function useAddressSuggestion(position, lang, onAddress) {
     const controller = new AbortController()
     // Nominatim allows one request per second at most.
     const timer = setTimeout(() => {
-      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&lat=${lat}&lon=${lng}&accept-language=${lang}`, { signal: controller.signal })
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=17&lat=${lat}&lon=${lng}&accept-language=${lang}`, { signal: controller.signal })
         .then((response) => (response.ok ? response.json() : null))
-        .then((place) => place?.display_name && callback.current(place.display_name.slice(0, 255)))
+        .then((place) => {
+          const address = place && formatAddress(place, lang)
+          if (address) callback.current(address)
+        })
         .catch(() => {}) // The address is optional, so a failure needs no message.
     }, 1000)
     return () => {
@@ -81,7 +86,9 @@ export default function NewReport() {
   const { t, lang, name } = useLocale()
   const toast = useToast()
   const servicesRequest = useFetch('/services')
-  const [values, setValues] = useState(EMPTY)
+  const [params, setParams] = useSearchParams()
+  const [prefill] = useState(() => readReportLink(params))
+  const [values, setValues] = useState({ ...EMPTY, ...prefill })
   const [addressEdited, setAddressEdited] = useState(false)
   const [gps, setGps] = useState({ busy: false, message: null })
   const [busy, setBusy] = useState(false)
@@ -92,24 +99,25 @@ export default function NewReport() {
 
   const set = (changes) => setValues((current) => ({ ...current, ...changes }))
 
-  useAddressSuggestion(values.position, lang, (address) => {
+  // The category of the link counts only if the municipality has it.
+  const linked = servicesRequest.data?.data.find((service) => String(service.id) === params.get('service'))
+  const serviceId = values.service_id ?? linked?.id ?? null
+
+  // An address that came with the position is kept until the marker moves.
+  const known = prefill.address && values.position === prefill.position
+  useAddressSuggestion(known ? null : values.position, lang, (address) => {
     if (!addressEdited) set({ address })
   })
 
-  const detect = () => {
-    if (!navigator.geolocation) {
-      setGps({ busy: false, message: t('gpsFailed') })
-      return
-    }
+  const detect = async () => {
     setGps({ busy: true, message: null })
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        set({ position: [coords.latitude, coords.longitude] })
-        setGps({ busy: false, message: t('gpsAccuracy', { n: Math.round(coords.accuracy) }) })
-      },
-      (error) => setGps({ busy: false, message: t(error.code === error.PERMISSION_DENIED ? 'gpsDenied' : 'gpsFailed') }),
-      { enableHighAccuracy: true, timeout: 15000 },
-    )
+    try {
+      const coords = await locateDevice()
+      set({ position: [coords.latitude, coords.longitude] })
+      setGps({ busy: false, message: t('gpsAccuracy', { n: Math.round(coords.accuracy) }) })
+    } catch (key) {
+      setGps({ busy: false, message: t(key) })
+    }
   }
 
   const send = async (confirmDuplicate) => {
@@ -119,7 +127,7 @@ export default function NewReport() {
       const { position, ...rest } = values
       const { data } = await api.post(
         '/reports',
-        toFormData({ ...rest, latitude: position[0].toFixed(7), longitude: position[1].toFixed(7), confirm_duplicate: confirmDuplicate ? 1 : 0 }),
+        toFormData({ ...rest, service_id: serviceId, latitude: position[0].toFixed(7), longitude: position[1].toFixed(7), confirm_duplicate: confirmDuplicate ? 1 : 0 }),
       )
       setDuplicate(null)
       setCreated(data.data)
@@ -140,7 +148,7 @@ export default function NewReport() {
     event.preventDefault()
     const missing = {
       ...(!values.position && { latitude: t('locationRequired') }),
-      ...(!values.service_id && { service_id: t('categoryRequired') }),
+      ...(!serviceId && { service_id: t('categoryRequired') }),
       ...(!values.image && { image: t('photoRequired') }),
     }
     const messages = Object.values(missing)
@@ -164,6 +172,7 @@ export default function NewReport() {
 
   const restart = () => {
     setValues(EMPTY)
+    setParams({}, { replace: true })
     setAddressEdited(false)
     setGps({ busy: false, message: null })
     setCreated(null)
@@ -224,8 +233,8 @@ export default function NewReport() {
           {!servicesRequest.data && !servicesRequest.error && <Spinner />}
           <div role="radiogroup" aria-label={t('stepCategory')} className="grid gap-3 sm:grid-cols-2">
             {servicesRequest.data?.data.map((service) => (
-              <label key={service.id} className={`flex items-center gap-3 rounded-lg border-2 p-4 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-brand ${values.service_id === service.id ? 'border-brand bg-neutral-100 text-ink' : 'border-neutral-200 hover:border-neutral-300'}`}>
-                <input type="radio" name="service" className="sr-only" checked={values.service_id === service.id} onChange={() => set({ service_id: service.id })} />
+              <label key={service.id} className={`flex items-center gap-3 rounded-lg border-2 p-4 font-semibold has-focus-visible:outline-2 has-focus-visible:outline-brand ${serviceId === service.id ? 'border-brand bg-neutral-100 text-ink' : 'border-neutral-200 hover:border-neutral-300'}`}>
+                <input type="radio" name="service" className="sr-only" checked={serviceId === service.id} onChange={() => set({ service_id: service.id })} />
                 <ServiceIcon service={service} className="size-7 shrink-0" /> {name(service)}
               </label>
             ))}

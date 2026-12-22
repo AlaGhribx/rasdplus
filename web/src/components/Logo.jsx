@@ -1,6 +1,6 @@
 const BRAND = '/assets/brand'
 
-/** Wordmark of the brand kit: black and red, or all white on dark surfaces. */
+/** Wordmark of the brand kit, black or white, always with a red "+". */
 export default function Logo({ onDark = false, className = 'h-9' }) {
   return (
     <img
@@ -8,7 +8,7 @@ export default function Logo({ onDark = false, className = 'h-9' }) {
       alt="Rasd+"
       width="612"
       height="200"
-      className={`w-auto ${className}`}
+      className={`logo w-auto ${className}`}
     />
   )
 }

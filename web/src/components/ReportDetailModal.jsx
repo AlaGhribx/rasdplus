@@ -6,7 +6,7 @@ import { useAuth, useLocale, useToast } from '../context/contexts'
 import useFetch from '../hooks/useFetch'
 import StatusUpdateModal from './StatusUpdateModal'
 import Timeline from './Timeline'
-import { ErrorNotice, Modal, PriorityLabel, ServiceIcon, Spinner, StatusBadge } from './ui'
+import { ErrorNotice, Modal, PriorityLabel, ReportPhoto, ServiceIcon, Spinner, StatusBadge } from './ui'
 
 function Fact({ label, children }) {
   return (
@@ -17,12 +17,10 @@ function Fact({ label, children }) {
   )
 }
 
-function Photo({ url, label }) {
+function Photo({ url, label, service }) {
   return (
     <figure className="relative">
-      <a href={url} target="_blank" rel="noreferrer">
-        <img src={url} alt={label} className="aspect-[3/2] w-full rounded-lg bg-neutral-100 object-cover" />
-      </a>
+      <ReportPhoto link url={url} alt={label} service={service} className="aspect-[3/2] w-full rounded-lg" iconClassName="size-10" />
       <figcaption className="absolute start-2 top-2 rounded-md bg-ink/85 px-2 py-1 text-xs font-semibold text-white">{label}</figcaption>
     </figure>
   )
@@ -64,8 +62,8 @@ export default function ReportDetailModal({ reportId, onClose, onChanged }) {
           <div className="grid gap-6 md:grid-cols-[1.15fr_1fr]">
             <div className="space-y-5">
               <div className={afterPhoto ? 'grid gap-3 sm:grid-cols-2' : ''}>
-                {report.image_url && <Photo url={report.image_url} label={afterPhoto ? t('beforePhoto') : t('photo')} />}
-                {afterPhoto && <Photo url={afterPhoto} label={t('afterPhoto')} />}
+                {report.image_url && <Photo url={report.image_url} label={afterPhoto ? t('beforePhoto') : t('photo')} service={report.service} />}
+                {afterPhoto && <Photo url={afterPhoto} label={t('afterPhoto')} service={report.service} />}
               </div>
               <p dir="auto" className="text-sm leading-relaxed whitespace-pre-line">{report.description}</p>
               <dl className="grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4">
@@ -121,7 +119,7 @@ export default function ReportDetailModal({ reportId, onClose, onChanged }) {
 
               <section>
                 <h3 className="mb-3 font-bold text-ink">{t('timeline')}</h3>
-                <Timeline logs={report.logs} />
+                <Timeline logs={report.logs} service={report.service} shownPhoto={afterPhoto} />
               </section>
             </div>
           </div>

@@ -6,9 +6,23 @@
   --color-brand-deep: #b91524;
   --color-brand-bright: #ff3b4b;
   --color-ink: #111111;
+  /* Warm walls of the hero illustration. */
+  --color-sand-light: #f6e3c0;
+  --color-sand: #e2bf8c;
+  --color-sand-deep: #b98d5a;
+  --color-sand-dark: #96703f;
+
   --font-latin: 'Inter', system-ui, sans-serif;
   --font-arabic: 'Tajawal', 'Cairo', system-ui, sans-serif;
   --font-arabic-display: 'Cairo', 'Tajawal', system-ui, sans-serif;
+}
+
+/* State of a report. Read by src/lib/status.js, so every variable must be emitted. */
+@theme static {
+  --color-status-received: #2563eb;
+  --color-status-in-progress: #f59e0b;
+  --color-status-resolved: #059669;
+  --color-status-rejected: #525252;
 }
 
 @layer base {
@@ -46,15 +60,19 @@
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
+
+  .bg-ink :focus-visible {
+    outline-color: var(--color-brand-bright);
+  }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition duration-200 not-disabled:hover:scale-[1.03] not-disabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-deep;
+    @apply bg-brand text-white not-disabled:hover:bg-brand-deep not-disabled:hover:shadow-[0_4px_18px_rgb(225_29_46/0.45)];
   }
 
   .btn-outline {
@@ -72,6 +90,15 @@
   .card {
     @apply rounded-xl border border-neutral-200 bg-white;
   }
+
+  /* For small cards only: panels with a map or a table stay still. */
+  .card-hover {
+    @apply shadow-sm transition duration-200 hover:scale-[1.02] hover:border-brand/50 hover:shadow-[0_6px_24px_rgb(225_29_46/0.18)];
+  }
+
+  .logo {
+    @apply transition duration-300 hover:scale-105 hover:drop-shadow-[0_0_10px_rgb(225_29_46/0.6)];
+  }
 }
 
 /* Leaflet draws its panes left to right whatever the language of the page. */
@@ -86,8 +113,17 @@
 }
 
 .report-pin:hover,
+.report-pin:focus-visible,
 .report-pin.is-selected {
   z-index: 1000 !important;
+}
+
+/* Black on white, to stand out on any part of the map. */
+.report-pin:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
 }
 
 .report-pin.is-selected svg {
@@ -95,25 +131,419 @@
   transform-origin: 50% 100%;
 }
 
-@keyframes radar {
+@keyframes rise {
   from {
-    opacity: 0.7;
-    transform: scale(0.35);
-  }
-
-  to {
     opacity: 0;
-    transform: scale(1);
+    translate: 0 20px;
   }
 }
 
-.radar-ring {
-  animation: radar 3.6s ease-out infinite;
+.rise {
+  animation: rise 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Hidden only once the observer says the element is below the screen (see useInView). */
+.reveal[data-phase='waiting'] {
+  opacity: 0;
+}
+
+.reveal[data-phase='seen'] {
+  animation: rise 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) backwards;
+}
+
+.how-line {
+  transform-origin: top;
+  transition: transform 600ms ease-out;
+}
+
+.how-steps[data-phase='waiting'] .how-line {
+  transform: scaleY(0);
+}
+
+@media (width >= 48rem) {
+  .how-line {
+    transform-origin: left;
+  }
+
+  [dir='rtl'] .how-line {
+    transform-origin: right;
+  }
+
+  .how-steps[data-phase='waiting'] .how-line {
+    transform: scaleX(0);
+  }
+}
+
+/* The shadow is always there and only its opacity changes. */
+.navbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
+  opacity: 0;
+  transition: opacity 200ms;
+}
+
+.navbar.is-scrolled::after {
+  opacity: 1;
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+.pins-drop .report-pin svg {
+  animation: pin-drop 500ms ease-out backwards;
+}
+
+.pins-drop .report-pin:nth-child(4n + 2) svg {
+  animation-delay: 70ms;
+}
+
+.pins-drop .report-pin:nth-child(4n + 3) svg {
+  animation-delay: 140ms;
+}
+
+.pins-drop .report-pin:nth-child(4n) svg {
+  animation-delay: 210ms;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
+.menu-in {
+  animation: menu-in 160ms ease-out;
+}
+
+/*
+ * Story of the hero (CityScene), one loop of 14s: 1s = 7.143%. Every animation starts and ends on
+ * the plain drawing, and the short ones divide 14s, so the loop has no seam.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scene [class*='scene-'] {
+    animation: 14s linear infinite paused;
+    transform-box: fill-box;
+  }
+
+  .scene[data-playing='true'] [class*='scene-'] {
+    animation-play-state: running;
+  }
+
+  .scene .scene-van {
+    animation-name: scene-van;
+  }
+
+  .scene .scene-wheel {
+    animation-name: scene-wheel;
+    transform-origin: center;
+  }
+
+  .scene .scene-van-body {
+    animation-name: scene-settle;
+    transform-origin: 50% 100%;
+  }
+
+  .scene .scene-light {
+    animation-name: scene-light;
+  }
+
+  .scene .scene-pin-received {
+    animation-name: scene-pin-received;
+  }
+
+  .scene .scene-pin-progress {
+    animation-name: scene-pin-progress;
+  }
+
+  .scene .scene-pin-resolved {
+    animation-name: scene-pin-resolved;
+    transform-origin: 50% 100%;
+  }
+
+  .scene .scene-flag {
+    animation-name: scene-flag;
+    animation-duration: 3.5s;
+    animation-timing-function: ease-in-out;
+    transform-origin: 0 50%;
+  }
+
+  .scene .scene-drip {
+    animation-name: scene-drip;
+    animation-duration: 2.8s;
+    transform-origin: 50% 0;
+  }
+}
+
+/* Leaves at 1s, changes side at 4s while out of the frame, comes back from 6s to 8s. */
+@keyframes scene-van {
+  0%,
+  7.143% {
+    transform: translateX(0);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+
+  17.857% {
+    transform: translateX(-320px);
+    animation-timing-function: step-end;
+  }
+
+  28.571%,
+  42.857% {
+    transform: translateX(480px);
+    animation-timing-function: cubic-bezier(0.15, 0.55, 0.35, 1);
+  }
+
+  57.143%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Same steps as the van: the angle is the distance over the radius of 12. */
+@keyframes scene-wheel {
+  0%,
+  7.143% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+
+  17.857% {
+    transform: rotate(-1528deg);
+    animation-timing-function: step-end;
+  }
+
+  28.571%,
+  42.857% {
+    transform: rotate(2292deg);
+    animation-timing-function: cubic-bezier(0.15, 0.55, 0.35, 1);
+  }
+
+  57.143%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes scene-settle {
+  0%,
+  53% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  57.143% {
+    transform: rotate(-1deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  59.5% {
+    transform: rotate(0.4deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  61.5%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Two soft dips, then out: far below three flashes per second. */
+@keyframes scene-light {
+  0%,
+  17.857% {
+    opacity: 1;
+  }
+
+  19.3% {
+    opacity: 0.5;
+  }
+
+  20.7% {
+    opacity: 0.85;
+  }
+
+  22.1% {
+    opacity: 0.35;
+  }
+
+  23.2% {
+    opacity: 0.55;
+  }
+
+  25%,
+  71.429% {
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+
+  75.714%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes scene-pin-received {
+  0%,
+  28.571% {
+    opacity: 0;
+    transform: translateY(-46px);
+    animation-timing-function: ease-in;
+  }
+
+  29.6% {
+    opacity: 1;
+  }
+
+  31.8% {
+    opacity: 1;
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+
+  33% {
+    transform: translateY(-6px);
+    animation-timing-function: ease-in;
+  }
+
+  34.286%,
+  58% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  58.1%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* Each new colour fades in over the previous pin, which goes only once it is covered. */
+@keyframes scene-pin-progress {
+  0%,
+  54.8% {
+    opacity: 0;
+  }
+
+  56.8%,
+  73% {
+    opacity: 1;
+  }
+
+  73.1%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes scene-pin-resolved {
+  0%,
+  7.143% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  14.5% {
+    opacity: 0;
+    transform: translateY(-14px);
+    animation-timing-function: step-end;
+  }
+
+  20%,
+  71.429% {
+    opacity: 0;
+    transform: none;
+  }
+
+  72.7% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+
+  74% {
+    transform: scale(1.08);
+    animation-timing-function: ease-in-out;
+  }
+
+  75.714%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scene-flag {
+  50% {
+    transform: skewY(3deg) scaleX(0.96);
+  }
+}
+
+@keyframes scene-drip {
+  0%,
+  25% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  42% {
+    opacity: 0;
+    transform: translateY(13px);
+    animation-timing-function: step-end;
+  }
+
+  50% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  85%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .radar-ring {
-    animation: none;
-    opacity: 0.25;
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+  }
+
+  .rise,
+  .reveal,
+  .menu-in,
+  .pins-drop .report-pin svg {
+    animation: none !important;
+  }
+
+  .reveal[data-phase='waiting'] {
+    opacity: 1;
+  }
+
+  .how-steps[data-phase='waiting'] .how-line {
+    transform: none;
+  }
+}
+
+@media print {
+  .reveal[data-phase='waiting'] {
+    opacity: 1;
   }
 }

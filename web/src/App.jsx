@@ -15,7 +15,7 @@ function Protected({ staff = false, children }) {
   const { user, ready, isStaff } = useAuth()
   const location = useLocation()
   if (!ready) return <Spinner />
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />
   if (staff && !isStaff) return <Navigate to="/" replace />
   return children
 }
